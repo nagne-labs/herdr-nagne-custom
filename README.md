@@ -1,5 +1,7 @@
 # herdr-nagne-custom
 
+[![HOL Guard](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dggleebwg-stack%252Fherdr-nagne-custom%26metric%3Drelease)](https://hol.org/registry/plugins/ggleebwg-stack%2Fherdr-nagne-custom?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=ggleebwg-stack%2Fherdr-nagne-custom&ref=plugin-author-ef3b4fd0)
+
 **Run one agent, watch its sub-agents work beside it.**
 A layout, eight mods and a tiny launcher for [herdr](https://github.com/herdrdev/herdr-app) that turn it into a cockpit for supervising Claude Code, Codex, Grok, Hermes and OpenRouter agents, on this computer or on another one over Tailscale. Built and used daily on Windows; the macOS paths are written but less tested.
 
