@@ -1,7 +1,7 @@
 // Status bar: herdr's shipped workspace-status (cloned, Apache-2.0) plus usage chips for the
 // providers switched on in ~/.config/herdr-nagne/providers.json (Claude, Codex, Grok, OpenRouter)
 // and History/Skills buttons, and a "Resume N agents" chip after herdr-core restarted (the list is the
-// resume mod).
+// resume mod). Its "needs you" and "done" counts go to those agents (agent-folders.attention).
 // Network: only each vendor's own usage endpoint, with the login its CLI already keeps
 // (~/.claude/.credentials.json or the macOS keychain; ~/.codex/auth.json) or, for OpenRouter, the key
 // named in providers.json (an environment variable or a file). Grok is asked through its own CLI
@@ -527,7 +527,14 @@ export default class StatusPlus extends View {
     const space = spaces().find(s => s.active);
     const list = agents();
     const needs = list.filter(a => a.status === "blocked").length;
+    const done = list.filter(a => a.status === "done").length;
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/workspace-chrome/${icon}.svg`).size(13)).child(text);
+    // A count you can click: the Agents list (agent-folders) goes to the next agent that needs
+    // you, then to finished ones you haven't looked at, on any reachable machine.
+    const jump = (id, color, text) => div().id(id).px(3).rounded(4).text_color(color).cursor_pointer()
+      .hover((s) => s.bg(t.hover))
+      .tooltip("Go to the next agent that needs you, then to finished ones (agent-folders.attention)")
+      .on_click(() => run("agent-folders.attention")).child(text);
     // Quota sits bottom-left; the machine, branch, agents and buttons moved to the right.
     return h_flex().size_full().px(8).gap(8).items_center().bg(t.chrome).border_t(1).border_color(t.border).text_size(11.8).text_color(t.foreground)
       .child(h_flex().gap(8).items_center()
@@ -539,7 +546,8 @@ export default class StatusPlus extends View {
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
       .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} agents`)
-        .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`· ${needs} needs you`))))
+        .when(needs > 0, el => el.child(jump("attention-needs", t.blocked, `· ${needs} needs you`)))
+        .when(done > 0, el => el.child(jump("attention-done", t.ansi2 ?? t.done, `· ${done} done`))))
       .child(h_flex().gap(2).items_center()
         .when(Boolean(this.hasHistory), (el) => el.child(this.button(t, "open-history", "History", "Past Claude/Codex sessions (Ctrl+Shift+H)", () => run("tab.new", { name: "History", mod: "history" }))))
         .child(this.button(t, "open-skills", "Skills", "Send a skill to an agent (Ctrl+Shift+J)", () => run("pane.split", { direction: "right", mod: "skills" }))))

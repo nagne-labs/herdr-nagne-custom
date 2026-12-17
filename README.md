@@ -47,11 +47,13 @@ So do the **subagents Claude Code runs inside itself** (its Agent tool). They ha
 
 **Hermes** shows up too. [Hermes Agent](https://github.com/NousResearch/hermes-agent) doesn't tell herdr what it is doing, so the kit ships a Hermes plugin, `herdr-status`, that reports working, waiting on you (an approval or a question) and done. Install it with `--hermes-status`.
 
-### Cycle past offline machines
+### Cycle past offline machines, or go to the agent that needs you
 
 With the Agents list visible in Supervisor, `agent-folders.next` and `agent-folders.prev` follow its pinned and grouped order. They skip only remote machines that Herdr marks `unavailable`. If the current machine drops out, navigation continues from its position. Reconnected machines rejoin on the next key press. Focus stays put when no target qualifies.
 
-To opt in, merge the two entries in [the shortcut example](keys.agent-navigation.json) into `layout:supervisor` in `~/.config/herdr-app/keys.json`. Use Alt+Down and Alt+Up, or rename the keys to `cmd-]` and `cmd-[` on macOS. The installer leaves this snippet out of `--keys`. Herdr’s built-in commands, numeric selection and direct focus keep their usual behavior.
+`agent-folders.attention` goes to the next agent that **needs you**, then to agents that are **Done** and not looked at yet, in the same order and past the same unavailable machines. Press it again to visit the next one. The **N needs you** and **N done** counts in the status bar run the same command when you click them.
+
+To opt in to the keys, merge the three entries in [the shortcut example](keys.agent-navigation.json) into `layout:supervisor` in `~/.config/herdr-app/keys.json`. Use Alt+Down and Alt+Up (Alt+Shift+Down for the agent that needs you), or rename the keys to `cmd-]` and `cmd-[` on macOS. The installer leaves this snippet out of `--keys`. Herdr’s built-in commands, numeric selection and direct focus keep their usual behavior.
 
 ### Status bar: usage, Resume, Workers
 

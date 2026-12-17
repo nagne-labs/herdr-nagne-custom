@@ -24,13 +24,15 @@
 // the subagents it runs inside its own process (no terminal, so herdr cannot list them), and
 // why it is waiting for you (which tool asks for permission, a question, a plan to approve).
 // Local change: optional next/prev commands skip unavailable machines in this list’s order.
+// Local change (2026-12-17): an `attention` command goes to the next agent that needs you, then to
+// finished ones not looked at yet (ported from the owner's Focus panel for Orca).
 // Everything else is as published (commit 16f9214).
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { checking, machines, nextCommand, agents, terminals, panes, focused, spaces, run, exec, hc, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout, home, notify, readTextFile, watchFolder } from "herdr";
 import * as fs from "fs/promises";
-import { cycleAgent } from "./navigation.mjs";
+import { cycleAgent, nextAttention } from "./navigation.mjs";
 
 const MOD = "agent-folders";
 // What nagne-agent-hook notes about Claude Code agents: agents/<core id>/<terminal>.jsonl.
@@ -277,8 +279,9 @@ export default class AgentFolders extends View {
       for (;;) {
         const command = await nextCommand().catch(() => null);
         if (command === null) return;
-        if (command !== "next" && command !== "prev") continue;
-        const terminal = cycleAgent(command, this.order, agents(), focused(), terminals(), machines());
+        const move = command === "attention" ? nextAttention : command === "next" || command === "prev" ? cycleAgent.bind(null, command) : null;
+        if (!move) continue;
+        const terminal = move(this.order, agents(), focused(), terminals(), machines());
         if (terminal) run("agent.focus", { terminal });
         cx.notify();
       }

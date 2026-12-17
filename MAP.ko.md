@@ -26,7 +26,7 @@ herdr-nagne-custom/
 │   ├── skills/            Claude Code 스킬 목록, 대기 중인 에이전트에 /스킬 전송
 │   │   └── main.js, mod.json
 │   └── agent-folders/     Agents 목록을 색깔 폴더로 (kiote/pi-setup 기반, 고지 파일 포함)
-│       ├── navigation.mjs  폴더 순서대로 이동하며 연결 불가인 원격 기기 건너뛰기
+│       ├── navigation.mjs  폴더 순서대로 이동, 확인 필요 에이전트로 이동, 연결 불가인 원격 기기 건너뛰기
 │       ├── main.js, mod.json
 │       └── NOTICE, LICENSE-apache-2.0, LICENSE-mit-kiote
 ├── layouts/
@@ -56,7 +56,7 @@ herdr-nagne-custom/
 │   ├── compat-check.js    herdr 업데이트 후 점검: mod 로드, 명령과 hc 옵션이 그대로 있는지
 │   ├── test-agent-hook.js  임시 홈과 전용 herdr-core로 에이전트 훅 검사
 │   ├── test-install.js    빈 임시 홈에서 설치기 옵션과 업데이트 미리보기 검사
-│   ├── test-navigation.mjs  에이전트 순서, 연결 상태, 부모 탐색 검사
+│   ├── test-navigation.mjs  에이전트 순서, 확인 필요 이동, 연결 상태, 부모 탐색 검사
 │   ├── test-workers.mjs   스페이스별 워커 목록과 선택, 표시 여부 검사
 │   ├── test-history.mjs   기록 설정 변경과 독립 실행용 아이콘 경로 검사
 │   ├── test-linux.sh      CI의 Ubuntu 가상 데스크톱에서 설치, 앱, 오프라인 워커 확인
@@ -71,6 +71,7 @@ herdr-nagne-custom/
 │       └── demo-log       긴 로그 생성
 ├── docs/                  README 스크린샷 (데모 장면에서 잘라냄, 실제 세션은 쓰지 않음)
 │                          good-first-issues.md: 새 기여자용 작은 작업
+│                          orca-port-review.md: Orca 커스텀 기능 중 이 kit로 옮길 수 있는 것
 ├── CONTRIBUTING.md        체크아웃에서 실행, 변경 확인, mod 추가
 ├── .github/               이슈·PR 템플릿, 키트 검사, HOL 스캐너, Dependabot
 ├── README.md, README.ko.md

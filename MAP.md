@@ -35,7 +35,7 @@ herdr-nagne-custom/
 │   │   ├── main.js
 │   │   └── mod.json
 │   └── agent-folders/         Agents list in colored folders (from kiote/pi-setup)
-│       ├── navigation.mjs     cycles in folder order and skips unavailable remote machines
+│       ├── navigation.mjs     cycles in folder order, jumps to agents that need you, skips unavailable remote machines
 │       ├── main.js
 │       ├── mod.json
 │       └── NOTICE, LICENSE-apache-2.0, LICENSE-mit-kiote
@@ -66,7 +66,7 @@ herdr-nagne-custom/
 │   ├── compat-check.js        after a herdr update: do the mods load, do the commands and hc options still exist
 │   ├── test-agent-hook.js     tests nagne-agent-hook in a temporary home with a dedicated herdr-core
 │   ├── test-install.js        checks CLI options and update previews in a temporary home
-│   ├── test-navigation.mjs    checks ordering, remote availability and worker ancestry
+│   ├── test-navigation.mjs    checks ordering, the needs-you jump, remote availability and worker ancestry
 │   ├── test-workers.mjs       checks worker filtering, selection and visibility by space
 │   ├── test-history.mjs      checks config edits and standalone icon paths
 │   ├── test-linux.sh         runs the installer, app and an offline worker on a virtual Ubuntu desktop in CI
@@ -81,6 +81,7 @@ herdr-nagne-custom/
 │       └── demo-log           produces a long log
 ├── docs/                      README screenshots, cropped from that demo scene (never a real session)
 │                              good-first-issues.md: small open tasks for new contributors
+│                              orca-port-review.md: which Orca customizations fit this kit
 ├── CONTRIBUTING.md            run from a checkout, check a change, add a mod
 ├── .github/                   issue and PR templates, kit checks, the HOL scanner, Dependabot
 ├── README.md, README.ko.md    overview and install guide
@@ -135,7 +136,7 @@ root (row)
 | Mod | Reads | Writes / runs | Shared state keys |
 |---|---|---|---|
 | workers | `terminals()`, `panes()`, `spaces()`, `layout()` | `layout.set` (pin and visibility), `layout.toggle` (manual override), `terminal.peek`, `terminal.kill` | none |
-| status-plus | watches `~/.config/herdr-nagne/` (refreshes on change); `sessions/<core id>/*.jsonl` (this herdr-core only) + `hc server status` / `hc ls` / `hc get` to find agents to resume; `providers.json`, `~/.claude/.credentials.json` (macOS: keychain), `~/.codex/auth.json`, the OpenRouter key (`keyEnv` / `keyFile`) | HTTPS GET to `api.anthropic.com/api/oauth/usage`, `chatgpt.com/backend-api/wham/usage`, `openrouter.ai/api/v1/key`; runs `grok usage --json` | `status-plus.lang` (en or ko), `status-plus.usage.<provider>` (last good answer), `status-plus.blocked.<provider>` (429 wait) |
+| status-plus | watches `~/.config/herdr-nagne/` (refreshes on change); `sessions/<core id>/*.jsonl` (this herdr-core only) + `hc server status` / `hc ls` / `hc get` to find agents to resume; `providers.json`, `~/.claude/.credentials.json` (macOS: keychain), `~/.codex/auth.json`, the OpenRouter key (`keyEnv` / `keyFile`) | HTTPS GET to `api.anthropic.com/api/oauth/usage`, `chatgpt.com/backend-api/wham/usage`, `openrouter.ai/api/v1/key`; runs `grok usage --json`; `agent-folders.attention` when a needs-you or done count is clicked | `status-plus.lang` (en or ko), `status-plus.usage.<provider>` (last good answer), `status-plus.blocked.<provider>` (429 wait) |
 | providers | `~/.config/herdr-nagne/providers.json`, `openrouter.key`; runs `claude auth status`, `codex login status`, `opencode auth list`; reads whether `~/.grok/auth.json` holds a login | writes `providers.json` (one provider per line) and `openrouter.key`; `terminal.open` a tab with the CLI's login; runs the CLI's logout; `app.settings` (Machines) | clears `status-plus.usage.<provider>` when a login changes |
 | resume | shared `resume.candidates` | `hc get` (re-check the pane), `hc send <terminal> "claude --resume <id>"`, `pane.focus`; appends a dismiss line to `sessions/<core id>/<terminal>.jsonl` | `resume.sent`, `resume.candidates` |
 | scrollback | `hc read --lines 1000000 <terminal>`; herdr-core's `config.toml` (`%APPDATA%\herdr-core\` on Windows) | writes `history_mb` there on Save | none |
