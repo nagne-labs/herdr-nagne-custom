@@ -1,14 +1,15 @@
 // Status bar: herdr's shipped workspace-status (cloned, Apache-2.0) plus usage chips for the
 // providers switched on in ~/.config/herdr-nagne/providers.json (Claude, Codex, Grok, OpenRouter)
 // and History/Skills buttons, and a "Resume N agents" chip after herdr-core restarted (the list is the
-// resume mod). Its "needs you" and "done" counts go to those agents (agent-folders.attention).
+// resume mod). Its "needs you" and "done" counts go to those agents (agent-folders.attention), and
+// the Dock icon shows how many need you.
 // Network: only each vendor's own usage endpoint, with the login its CLI already keeps
 // (~/.claude/.credentials.json or the macOS keychain; ~/.codex/auth.json) or, for OpenRouter, the key
 // named in providers.json (an environment variable or a file). Grok is asked through its own CLI
 // (`grok usage --json`). Tokens and keys are never stored or logged.
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, theme, run, window, keys, exec, hc, home, readTextFile, writeTextFile, shared, setShared, watchFolder, notify, settings } from "herdr";
+import { spaces, agents, theme, run, window, keys, exec, hc, home, readTextFile, writeTextFile, shared, setShared, watchFolder, notify, settings, setBadge } from "herdr";
 import * as fs from "fs/promises";
 
 // The usage endpoints are rate limited; five minutes is fresh enough for a status bar.
@@ -522,12 +523,27 @@ export default class StatusPlus extends View {
       .hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(action).child(text);
   }
 
+  // The Dock icon (macOS) shows how many agents need you, herdr's own example for setBadge. Herdr
+  // sets none and the last call wins, so this mod is the kit's only caller. Set on change only.
+  badge(needs) {
+    const text = needs > 0 ? String(needs) : null;
+    if (text === this.badgeText) return;
+    this.badgeText = text;
+    setBadge(text);
+  }
+
+  // A layout switch or quit closes this copy: take the number off rather than leave it stale.
+  async close() {
+    setBadge(null);
+  }
+
   render() {
     const t = theme();
     const space = spaces().find(s => s.active);
     const list = agents();
     const needs = list.filter(a => a.status === "blocked").length;
     const done = list.filter(a => a.status === "done").length;
+    this.badge(needs);
     const label = (icon, text) => h_flex().gap(6).items_center().child(svg(`mods/workspace-chrome/${icon}.svg`).size(13)).child(text);
     // A count you can click: the Agents list (agent-folders) goes to the next agent that needs
     // you, then to finished ones you haven't looked at, on any reachable machine.
