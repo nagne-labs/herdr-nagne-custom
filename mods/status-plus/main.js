@@ -545,8 +545,8 @@ export default class StatusPlus extends View {
 
       .child(label(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), el => el.child(label("branch", space.branch)))
-      .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} agents`)
-        .when(needs > 0, el => el.child(jump("attention-needs", t.blocked, `· ${needs} needs you`)))
+      .child(h_flex().gap(6).items_center().child(div().size(6).rounded(3).bg(t.dim)).child(`${list.length} ${list.length === 1 ? "agent" : "agents"}`)
+        .when(needs > 0, el => el.child(jump("attention-needs", t.blocked, `· ${needs} ${needs === 1 ? "needs" : "need"} you`)))
         .when(done > 0, el => el.child(jump("attention-done", t.ansi2 ?? t.done, `· ${done} done`))))
       .child(h_flex().gap(2).items_center()
         .when(Boolean(this.hasHistory), (el) => el.child(this.button(t, "open-history", "History", "Past Claude/Codex sessions (Ctrl+Shift+H)", () => run("tab.new", { name: "History", mod: "history" }))))
